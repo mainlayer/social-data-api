@@ -1,55 +1,73 @@
 # social-data-api
-![CI](https://github.com/mainlayer/social-data-api/actions/workflows/ci.yml/badge.svg)
 
-Social trends, hashtag analytics, and account metrics sold to AI agents per query via Mainlayer.
+Social trends, hashtag analytics, and account metrics sold to AI agents per query via [Mainlayer](https://mainlayer.fr).
 
-## Install
+## Overview
 
-```bash
-pip install mainlayer httpx
-```
+This API provides real-time social media data: trending topics, hashtag metrics, and account engagement statistics. Each query is billed as a micropayment through Mainlayer.
 
-## Quickstart
+**Production Demo:** https://social-data-api.example.com
+**API Docs:** https://social-data-api.example.com/docs
+
+## Pricing
+
+- `/trends` — $0.01 per query
+- `/hashtags/{tag}` — $0.01 per query
+- `/metrics/{account}` — $0.01 per query
+- `/health` — FREE
+
+## Agent Example: Pay-Per-Query
 
 ```python
+from mainlayer import MainlayerClient
 import httpx
 
+# Initialize client (agent receives a token from Mainlayer)
+client = MainlayerClient(api_key="sk_test_...")
+token = client.get_access_token("social-data-api")
+
+# Pay for a single query
 response = httpx.get(
-    "https://your-api.com/trends",
-    headers={"X-Mainlayer-Token": "your-token"}
+    "https://social-data-api.example.com/trends?category=technology",
+    headers={"X-Mainlayer-Token": token}
 )
-print(response.json())
+trends = response.json()
+print(f"Found {len(trends['topics'])} trending topics: {trends}")
 ```
 
 ## Endpoints
 
-| Method | Path | Description |
-|--------|------|-------------|
-| `GET` | `/trends` | Trending topics (filter by category, platform) |
-| `GET` | `/hashtags/{tag}` | Hashtag metrics and 7-day volume history |
-| `GET` | `/metrics/{account}` | Account follower stats and engagement data |
-| `GET` | `/health` | Health check |
+| Method | Path | Cost | Description |
+|--------|------|------|-------------|
+| `GET` | `/trends` | $0.01 | Trending topics (filter: `category`, `platform`, `limit`) |
+| `GET` | `/hashtags/{tag}` | $0.01 | Hashtag metrics + 7-day volume history |
+| `GET` | `/metrics/{account}` | $0.01 | Account stats: followers, engagement, growth, audience |
+| `GET` | `/health` | FREE | Health check |
 
-All endpoints (except `/health`) require `X-Mainlayer-Token` header.
+All paid endpoints require `X-Mainlayer-Token` header.
 
-## Running locally
+## Install & Run
 
 ```bash
-pip install -e ".[dev]"
+pip install mainlayer httpx
+pip install -e ".[dev]"  # for local development
+
+# Run server
 uvicorn src.main:app --reload
+
+# Run tests
+pytest tests/ -v
 ```
 
-## Running tests
+## Environment Variables
 
-```bash
-pytest tests/
+```
+MAINLAYER_API_KEY        # Your Mainlayer API key (get at mainlayer.fr)
+MAINLAYER_RESOURCE_ID    # Resource ID for this API (displayed in dashboard)
 ```
 
-## Environment variables
+## Data Policy
 
-| Variable | Description |
-|----------|-------------|
-| `MAINLAYER_API_KEY` | Your Mainlayer API key |
-| `MAINLAYER_RESOURCE_ID` | The resource ID for this API |
+All data is **synthetic and computer-generated** for development and research. Not suitable for production trading or analysis.
 
-📚 [mainlayer.fr](https://mainlayer.fr)
+📚 [Mainlayer Docs](https://docs.mainlayer.fr) | 🔗 [mainlayer.fr](https://mainlayer.fr)
